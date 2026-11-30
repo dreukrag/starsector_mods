@@ -3,13 +3,12 @@ package dreukrag.casseconomy.console;
 import org.lazywizard.console.BaseCommand;
 import org.lazywizard.console.Console;
 
-import com.fs.starfarer.api.impl.campaign.intel.events.BaseEventIntel.EventStageData;
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.impl.campaign.intel.events.HostileActivityEventIntel;
-import com.fs.starfarer.api.impl.campaign.intel.events.HostileActivityEventIntel.Stage;
+import com.fs.starfarer.api.util.Misc;
 
 import dreukrag.casseconomy.CassConfig;
-import dreukrag.casseconomy.colony.CrisisGateScript;
-import dreukrag.casseconomy.colony.MajorCrises;
+import dreukrag.casseconomy.colony.FledglingColoniesFactor;
 
 /** Console Commands: "cass_status". Only loaded when Console Commands is enabled. */
 public class CassStatus implements BaseCommand {
@@ -23,28 +22,29 @@ public class CassStatus implements BaseCommand {
 		StringBuilder sb = new StringBuilder();
 		sb.append("Cass Economy Overhaul (").append(CassConfig.lunaEnabled() ? "LunaLib" : "settings.json").append(")\n");
 		sb.append("Colony module: ").append(CassConfig.colonyEnabled ? "on" : "off")
-				.append(", one major crisis at a time: ").append(CassConfig.gateMajor ? "on" : "off")
+				.append(", no crises for small colonies: ").append(CassConfig.smallColonyGate ? "on" : "off")
+				.append(" (none above size ").append(CassConfig.gateSize).append(", at most ")
+				.append(CassConfig.gateCount).append(" at size ").append(CassConfig.gateSize).append(")")
 				.append(", reveal nexus: ").append(CassConfig.revealNexus ? "on" : "off").append("\n");
 
-		String active = MajorCrises.getActive();
-		sb.append("Running major crisis: ").append(active != null ? active : "none").append("\n");
-		sb.append("Cooldown left: ").append(Math.round(CrisisGateScript.getCooldownDaysLeft()))
-				.append(" of ").append(CassConfig.cooldownDays).append(" days\n");
+		int[] sizes = new int[11];
+		for (MarketAPI market : Misc.getPlayerMarkets(false)) {
+			sizes[Math.min(10, market.getSize())]++;
+		}
+		sb.append("Your colonies by size:");
+		for (int i = 1; i <= 10; i++) {
+			if (sizes[i] > 0) sb.append(" ").append(sizes[i]).append("x size ").append(i);
+		}
+		sb.append("\n");
+		sb.append("Crises held off: ").append(FledglingColoniesFactor.isActive() ? "yes" : "no").append("\n");
 
 		HostileActivityEventIntel intel = HostileActivityEventIntel.get();
 		if (intel != null) {
-			EventStageData stage = intel.getDataFor(Stage.HA_EVENT);
 			sb.append("Crisis bar: ").append(intel.getProgress()).append(" / ").append(intel.getMaxProgress())
-					.append(", +").append(intel.getMonthlyProgress()).append(" per month");
-			if (stage != null) sb.append(", pick at ").append(stage.progressToRollAt);
-			sb.append("\n");
-			String picked = CrisisGateScript.getPickedFactorName();
-			sb.append("Picked crisis: ").append(picked != null ? picked : "none yet").append("\n");
+					.append(", ").append(intel.getMonthlyProgress()).append(" per month");
 		} else {
-			sb.append("Colony crises event not started yet.\n");
+			sb.append("Colony crises event not started yet.");
 		}
-		sb.append("Bar reset after a crisis: ").append(HostileActivityEventIntel.RESET_MIN).append("-")
-				.append(HostileActivityEventIntel.RESET_MAX);
 		Console.showMessage(sb.toString());
 		return CommandResult.SUCCESS;
 	}

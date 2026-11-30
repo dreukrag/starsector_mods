@@ -4,14 +4,12 @@
 
     # --- Colony management ---
     "cass_colony_enabled": true,
-    # Only one major-faction crisis (Hegemony, Tri-Tachyon, Persean League, Sindrian Diktat,
-    # Luddic Church) at a time. Pirates, the Luddic Path and the Remnant are never blocked.
-    "cass_crisis_gateMajor": true,
-    # Days after a major crisis ends before the next major one can be picked.
-    "cass_crisis_cooldownDays": 60,
-    # Progress the crisis bar resets to after a crisis fires (vanilla 0 to 400, favouring the low end).
-    "cass_crisis_resetMin": 0,
-    "cass_crisis_resetMax": 400,
+    # No colony crises while your colonies are small: none larger than gateSize, and at most
+    # gateCount of them exactly gateSize. Default: any number of size 3 colonies plus one size 4.
+    # Raider fleets still roam; only the crisis bar is held at 0.
+    "cass_crisis_smallColonyGate": true,
+    "cass_crisis_gateSize": 4,
+    "cass_crisis_gateCount": 1,
     # Show the Remnant nexus threatening your colony on the map and intel screen.
     "cass_crisis_revealNexus": true,
 }

@@ -1,8 +1,7 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
 cass_colonyHeader,Colony management,Header,Colony management,,,,,
 cass_colony_enabled,Enable colony module,Boolean,true,,Turns the whole colony management module on or off.,,,
-cass_crisis_gateMajor,One major crisis at a time,Boolean,true,,"While a Hegemony, Tri-Tachyon, Persean League, Sindrian Diktat or Luddic Church crisis is running (or during the cooldown), no other major-faction crisis can be picked. Pirates, the Luddic Path and the Remnant are never blocked. If none of them can strike either, the crisis bar holds just below the point where a crisis is picked.",,,
-cass_crisis_cooldownDays,Cooldown after a major crisis (days),Int,60,,Days after a major crisis ends before the next major crisis can be picked.,0,720,
-cass_crisis_resetMin,Bar reset after a crisis: minimum,Int,0,,Lowest progress the crisis bar resets to after a crisis fires. Vanilla: 0.,0,400,
-cass_crisis_resetMax,Bar reset after a crisis: maximum,Int,400,,Highest progress the crisis bar resets to after a crisis fires. Vanilla: 400. The roll favours the low end.,0,400,
+cass_crisis_smallColonyGate,No crises for small colonies,Boolean,true,,"Holds the Colony Crises bar at 0 while none of your colonies is larger than the size limit and no more than the allowed number are exactly at it. Default: any number of size 3 colonies plus one size 4. Raider fleets still roam your systems.",,,
+cass_crisis_gateSize,Size limit,Int,4,,Colonies larger than this always allow colony crises.,3,10,
+cass_crisis_gateCount,Colonies allowed at the size limit,Int,1,,How many colonies may be exactly at the size limit while crises stay held off.,0,20,
 cass_crisis_revealNexus,Reveal Remnant nexus,Boolean,true,,Adds an intel entry pointing at a Remnant nexus in a system with your colonies and makes the station visible from anywhere in the system.,,,

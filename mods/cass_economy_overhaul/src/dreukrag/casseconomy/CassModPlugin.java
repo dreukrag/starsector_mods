@@ -4,7 +4,7 @@ import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.SectorAPI;
 
-import dreukrag.casseconomy.colony.CrisisGateScript;
+import dreukrag.casseconomy.colony.FledglingColonies;
 import dreukrag.casseconomy.colony.NexusRevealScript;
 
 public class CassModPlugin extends BaseModPlugin {
@@ -22,11 +22,23 @@ public class CassModPlugin extends BaseModPlugin {
 		CassConfig.load();
 		SectorAPI sector = Global.getSector();
 		// Transient: re-added every load, never written to the save.
-		if (!sector.hasTransientScript(CrisisGateScript.class)) {
-			sector.addTransientScript(new CrisisGateScript());
+		if (!sector.hasTransientScript(FledglingColonies.class)) {
+			sector.addTransientScript(new FledglingColonies());
 		}
 		if (!sector.hasTransientScript(NexusRevealScript.class)) {
 			sector.addTransientScript(new NexusRevealScript());
 		}
+		FledglingColonies.ensureFactor();
+	}
+
+	/** Keep the Fledgling colonies factor out of the save, so removing the mod can't break it. */
+	@Override
+	public void beforeGameSave() {
+		FledglingColonies.removeFactor();
+	}
+
+	@Override
+	public void afterGameSave() {
+		FledglingColonies.ensureFactor();
 	}
 }

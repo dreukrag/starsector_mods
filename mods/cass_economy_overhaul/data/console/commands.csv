@@ -1,2 +1,2 @@
 command,class,tags,syntax,help
-cass_status,dreukrag.casseconomy.console.CassStatus,"cass,campaign",cass_status,"Shows Cass Economy Overhaul settings, the running major colony crisis, the crisis cooldown and the Colony Crises bar."
+cass_status,dreukrag.casseconomy.console.CassStatus,"cass,campaign",cass_status,"Shows Cass Economy Overhaul settings, your colonies by size, whether colony crises are held off, and the Colony Crises bar."

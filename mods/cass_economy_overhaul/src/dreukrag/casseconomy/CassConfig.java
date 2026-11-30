@@ -3,8 +3,6 @@ package dreukrag.casseconomy;
 import org.apache.log4j.Logger;
 
 import com.fs.starfarer.api.Global;
-import com.fs.starfarer.api.SettingsAPI;
-import com.fs.starfarer.api.impl.campaign.intel.events.HostileActivityEventIntel;
 
 /**
  * All tunable values. Defaults come from this mod's data/config/settings.json (merged into the game's
@@ -15,43 +13,28 @@ public final class CassConfig {
 	public static final String MOD_ID = "cass_economy_overhaul";
 	public static final Logger log = Global.getLogger(CassConfig.class);
 
-	private static final int VANILLA_RESET_MIN = 0;
-	private static final int VANILLA_RESET_MAX = 400;
-
 	// --- Colony management ---
 	public static boolean colonyEnabled = true;
-	public static boolean gateMajor = true;
-	public static int cooldownDays = 60;
-	public static int resetMin = VANILLA_RESET_MIN;
-	public static int resetMax = VANILLA_RESET_MAX;
+	/** No colony crises while colonies are small (see FledglingColoniesFactor). */
+	public static boolean smallColonyGate = true;
+	/** Colonies above this size always allow crises. */
+	public static int gateSize = 4;
+	/** How many colonies may be exactly gateSize before crises are allowed. */
+	public static int gateCount = 1;
 	public static boolean revealNexus = true;
 
 	private CassConfig() {}
 
 	public static void load() {
 		colonyEnabled = bool("cass_colony_enabled", true);
-		gateMajor = bool("cass_crisis_gateMajor", true);
-		cooldownDays = Math.max(0, integer("cass_crisis_cooldownDays", 60));
-		resetMin = clamp(integer("cass_crisis_resetMin", VANILLA_RESET_MIN), 0, 400);
-		resetMax = clamp(integer("cass_crisis_resetMax", VANILLA_RESET_MAX), 0, 400);
-		if (resetMin > resetMax) resetMin = resetMax;
+		smallColonyGate = bool("cass_crisis_smallColonyGate", true);
+		gateSize = clamp(integer("cass_crisis_gateSize", 4), 3, 10);
+		gateCount = clamp(integer("cass_crisis_gateCount", 1), 0, 100);
 		revealNexus = bool("cass_crisis_revealNexus", true);
 
-		applyStatics();
-		log.info("Cass Economy Overhaul settings: colony=" + colonyEnabled + " gateMajor=" + gateMajor
-				+ " cooldownDays=" + cooldownDays + " reset=" + resetMin + "-" + resetMax
+		log.info("Cass Economy Overhaul settings: colony=" + colonyEnabled + " smallColonyGate=" + smallColonyGate
+				+ " (up to " + gateCount + " colonies of size " + gateSize + ", none larger)"
 				+ " revealNexus=" + revealNexus + (lunaEnabled() ? " (LunaLib)" : " (settings.json)"));
-	}
-
-	/** Values the game reads from public static fields. Restored to vanilla when the module is off. */
-	private static void applyStatics() {
-		if (colonyEnabled) {
-			HostileActivityEventIntel.RESET_MIN = resetMin;
-			HostileActivityEventIntel.RESET_MAX = resetMax;
-		} else {
-			HostileActivityEventIntel.RESET_MIN = VANILLA_RESET_MIN;
-			HostileActivityEventIntel.RESET_MAX = VANILLA_RESET_MAX;
-		}
 	}
 
 	public static boolean lunaEnabled() {
@@ -75,9 +58,8 @@ public final class CassConfig {
 			Integer v = LunaBridge.getInt(key);
 			if (v != null) return v;
 		}
-		SettingsAPI s = Global.getSettings();
 		try {
-			return Math.round(s.getFloat(key));
+			return Math.round(Global.getSettings().getFloat(key));
 		} catch (Throwable t) {
 			return def;
 		}

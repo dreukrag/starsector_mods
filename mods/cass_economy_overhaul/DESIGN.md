@@ -7,13 +7,13 @@ Three modules, each with its own on/off switch and numbers:
 
 | Module | Package | What it does |
 | --- | --- | --- |
-| Colony management | `dreukrag.casseconomy.colony` | One major colony crisis at a time; reveal Remnant nexus |
+| Colony management | `dreukrag.casseconomy.colony` | No colony crises while colonies are small; reveal Remnant nexus |
 | Economy | `dreukrag.casseconomy.economy` | More battle credits, pricier AI cores, ship broker contact |
 | Military | `dreukrag.casseconomy.military` | AI fleets recover CR more slowly after fighting you |
 
 ## Dependencies
 
-- **Required:** LazyLib (every mod you use needs it already).
+- **Required:** none.
 - **Optional:** LunaLib 2.1.0 (in-game settings menu). Without it, values come from the mod's
   `data/config/settings.json`.
 - **Optional:** Console Commands 4.0.9 (status and debug commands). Commands only load when it is enabled.
@@ -24,7 +24,7 @@ Every value below is a setting. Where it lives:
 
 1. In game, with LunaLib: Mod Settings menu (Shift+F2). Applies immediately.
 2. Without LunaLib: `mods/cass_economy_overhaul/data/config/settings.json`, then restart.
-3. With Console Commands: `cass_status`, `cass_set <key> <value>` (testing).
+3. With Console Commands: `cass_status` shows the current values and state.
 
 ---
 
@@ -39,51 +39,53 @@ Every value below is a setting. Where it lives:
 - When progress reaches 500, one faction's crisis is picked (cancelled if progress drops back to 425). The odds are its base
   frequency × its share of the points. The same faction can't be picked twice in a row.
 - At 600 the crisis fires, and progress resets to 0–400. The roll favours the low end, so about 133 on average.
-- **There is no check across factions.** Persean League, Sindrian Diktat and Luddic Church only skip a new crisis while
-  their *own* crisis is running. Hegemony and Tri-Tachyon don't even check their own. The bar keeps filling while a
-  crisis plays out, so a second one is usually picked before the first ends.
+- The event starts with your first colony, whatever its size (`HostileActivityManager`).
 
 Changes in 0.98.5: "Escalate crisis" now sets the bar to 595 (was 550). The Sindrian Diktat only adds points while
 the new Askonia standoff storyline is in progress.
 
-### Gating: one major crisis at a time
+### What each faction needs (vanilla)
 
-Major factions: Hegemony, Tri-Tachyon, Persean League, Sindrian Diktat, Luddic Church.
-**Not** major (always allowed): pirates, Luddic Path, Remnant.
-
-How we tell that a major crisis is running:
-
-| Crisis | Check |
+| Faction | Adds points when |
 | --- | --- |
-| Persean League blockade / punitive expedition | `PerseanLeagueBlockade.get()`, `PerseanLeaguePunitiveExpedition.get()` |
-| Sindrian Diktat punitive expedition | `SindrianDiktatPunitiveExpedition.get()` |
-| Luddic Church takeover | `KnightsOfLuddTakeoverExpedition.get()` |
-| Tri-Tachyon mercenary attack | `TTMercenaryAttack.get()` |
-| Hegemony AI inspection | Scan the intel list for `HegemonyInspectionIntel` that hasn't ended |
+| Pirates | Always: biggest colony's size + (10 − its stability) |
+| Luddic Path | Pather interest (industries, AI cores, ...), with diminishing returns |
+| Luddic Church | Total size of your colonies with a Luddic majority |
+| Tri-Tachyon / Sindrian Diktat | A colony of size 4+ making 4+ of a commodity Tri-Tachyon exports (Diktat: only during the Askonia standoff) |
+| Hegemony | AI core points; colonies of size 3 or smaller are ignored |
+| Persean League | Only with a size 5+ colony, or a size 4 plus 3+ colonies in total |
+| Remnant | A nexus in a system with your colonies |
 
-A background script (`CrisisGateScript`) checks the crisis stage several times a day. If it picked a major faction
-while another major crisis is running (or during the cooldown), the pick is cleared quietly (no "crisis averted"
-notice) and re-picked among pirates, the Luddic Path and the Remnant with vanilla's weighting. If none of those can
-strike, the bar is held at 499, just below the pick point, until the block lifts. No vanilla classes are replaced,
-and the script isn't saved; its state is two sector memory keys.
+### No crises for small colonies
 
-Not covered: a single jump from below 500 to 600 in one step (picked and fired at once). Normal monthly progress and
-"Escalate crisis" (595) don't do that.
+While **no colony is larger than size 4 and at most one is size 4**, colony crises are held off. A sector-spanning
+empire of size 3 colonies with a single size 4 never gets a crisis; a second size 4 (or any size 5) turns them on.
+
+`FledglingColoniesFactor` adds a "Fledgling colonies" row to the Colony Crises event. While the condition holds, its
+monthly progress cancels every other recurring factor, so monthly progress is 0. Vanilla then sets the bar to 0 on
+each economy tick (`BaseEventIntel.reportEconomyTick`), so no crisis (not even the small pirate raid at 250) can be
+picked or fire. The row's tooltip explains why. It switches off by itself as soon as a colony passes the limit.
+
+Raider fleets still roam: they scale with each faction's threat level, not with the bar.
+
+Save safety: the factor is removed in `beforeGameSave` and re-added in `afterGameSave`, and a transient script
+re-adds it if the event is created later or rebuilds its factors. Nothing of it is written to the save.
+
+The earlier "one major crisis at a time" gate was dropped in favour of this.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `colony_enabled` | true | Module on/off |
-| `crisis_gateMajor` | true | Only one major crisis at a time |
-| `crisis_cooldownDays` | 60 | Days after a major crisis ends before the next major one can be picked |
-| `crisis_resetMin` | 0 | Lowest progress after a crisis fires (vanilla 0) |
-| `crisis_resetMax` | 400 | Highest progress after a crisis fires (vanilla 400) |
+| `crisis_smallColonyGate` | true | No crises for small colonies |
+| `crisis_gateSize` | 4 | Colonies above this size always allow crises |
+| `crisis_gateCount` | 1 | How many colonies may be exactly that size |
 
 ### Remnant nexus reveal
 
 The nexus is a Remnant station in the same system as your colony (`RemnantHostileActivityFactor.getRemnantNexus`).
-When a nexus first starts adding crisis points, or launches an attack, the mod adds a "Remnant Nexus" intel entry
-that points at the station on the map. This mirrors how the Pather base is revealed (`base.makeKnown()`).
-If the station is still hard to find on sensors, we also make it easier to detect (to test in game).
+When a nexus is in a system with your colonies, the mod adds a "Remnant Nexus" intel entry (Colony threats) that
+points at the station on the map, like the Pather base reveal (`base.makeKnown()`), and raises the station's detected
+range so it shows from anywhere in the system (to verify in game). The intel entry is saved with the game.
 
 | Setting | Default |
 | --- | --- |
@@ -181,10 +183,10 @@ are affected.
 
 1. ~~Extended mode?~~ Not played. The `ext_*` settings (salaries, combat bonus pay, tariffs, drops) only apply
    in Extended mode, so the mod ignores them.
-2. Defaults above (cooldown 60 days, battle credits ×3, AI cores ×1.5/×2/×3, CR ×0.33 for 30 days) — OK as a starting point?
+2. Defaults above (battle credits ×3, AI cores ×1.5/×2/×3, CR ×0.33 for 30 days) — OK as a starting point?
 
 ## Build order
 
-1. Colony management (crisis gating, nexus reveal)
+1. Colony management (small-colony crisis gate, nexus reveal) — built
 2. Military (CR recovery)
 3. Economy (battle loot, AI cores, ship broker)
