@@ -5,3 +5,7 @@ cass_crisis_smallColonyGate,No crises for small colonies,Boolean,true,,"Holds th
 cass_crisis_gateSize,Size limit,Int,4,,Colonies larger than this always allow colony crises.,3,10,
 cass_crisis_gateCount,Colonies allowed at the size limit,Int,1,,How many colonies may be exactly at the size limit while crises stay held off.,0,20,
 cass_crisis_revealNexus,Reveal Remnant nexus,Boolean,true,,Adds an intel entry pointing at a Remnant nexus in a system with your colonies and makes the station visible from anywhere in the system.,,,
+cass_militaryHeader,Military,Header,Military,,,,,
+cass_military_enabled,Enable military module,Boolean,true,,Turns the whole military module on or off.,,,
+cass_cr_aiRecoveryMult,Enemy CR recovery after fighting you,Double,0.33,,"After any battle you take part in, every ship on the other side recovers combat readiness at this fraction of its normal rate. 1 = vanilla. Makes harrying a fleet before engaging it worthwhile.",0,1,
+cass_cr_buffDays,Slow recovery duration (days),Int,30,,How long the slower CR recovery lasts. Fighting the same ships again restarts it.,1,365,

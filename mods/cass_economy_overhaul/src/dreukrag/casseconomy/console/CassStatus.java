@@ -27,6 +27,10 @@ public class CassStatus implements BaseCommand {
 				.append(CassConfig.gateCount).append(" at size ").append(CassConfig.gateSize).append(")")
 				.append(", reveal nexus: ").append(CassConfig.revealNexus ? "on" : "off").append("\n");
 
+		sb.append("Military module: ").append(CassConfig.militaryEnabled ? "on" : "off")
+				.append(", enemy CR recovery after fighting you: x").append(CassConfig.crRecoveryMult)
+				.append(" for ").append(CassConfig.crBuffDays).append(" days\n");
+
 		int[] sizes = new int[11];
 		for (MarketAPI market : Misc.getPlayerMarkets(false)) {
 			sizes[Math.min(10, market.getSize())]++;

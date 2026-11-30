@@ -167,9 +167,12 @@ Harrying a disengaging fleet costs each of its ships CR equal to its deployment 
 (`FleetEncounterContext.applyPursuitOption`). AI fleets then recover CR at their normal daily rate
 (`getBaseCRRecoveryRatePercentPerDay`).
 
-After any battle the player is in (`reportBattleFinished`), every non-player ship in the battle gets a buff that
-multiplies its CR recovery rate. This uses the same mechanism as vanilla's `CRRecoveryBuff`. Only fleets you've fought
-are affected.
+After any battle the player is in (`reportBattleFinished`), every ship on the other side gets vanilla's own
+`CRRecoveryBuff` (the one Emergency Burn uses) multiplying its CR recovery rate. Fighting them again restarts the
+timer. Only fleets you've fought are affected. The buff is a vanilla class and expires on its own, and the listener is
+transient, so nothing of this mod is saved on fleets (`SlowCRRecoveryListener`).
+
+To verify in game: that NPC fleets' CR recovery actually reads this stat (the repair logic itself is obfuscated).
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -188,5 +191,5 @@ are affected.
 ## Build order
 
 1. Colony management (small-colony crisis gate, nexus reveal) — built
-2. Military (CR recovery)
+2. Military (CR recovery) — built
 3. Economy (battle loot, AI cores, ship broker)

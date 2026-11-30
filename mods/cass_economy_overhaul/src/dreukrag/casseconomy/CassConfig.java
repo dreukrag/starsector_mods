@@ -23,6 +23,13 @@ public final class CassConfig {
 	public static int gateCount = 1;
 	public static boolean revealNexus = true;
 
+	// --- Military ---
+	public static boolean militaryEnabled = true;
+	/** Enemy CR recovery rate multiplier after fighting the player. */
+	public static float crRecoveryMult = 0.33f;
+	/** Days the slower recovery lasts. */
+	public static int crBuffDays = 30;
+
 	private CassConfig() {}
 
 	public static void load() {
@@ -32,9 +39,15 @@ public final class CassConfig {
 		gateCount = clamp(integer("cass_crisis_gateCount", 1), 0, 100);
 		revealNexus = bool("cass_crisis_revealNexus", true);
 
+		militaryEnabled = bool("cass_military_enabled", true);
+		crRecoveryMult = Math.max(0f, Math.min(1f, number("cass_cr_aiRecoveryMult", 0.33f)));
+		crBuffDays = clamp(integer("cass_cr_buffDays", 30), 1, 365);
+
 		log.info("Cass Economy Overhaul settings: colony=" + colonyEnabled + " smallColonyGate=" + smallColonyGate
 				+ " (up to " + gateCount + " colonies of size " + gateSize + ", none larger)"
-				+ " revealNexus=" + revealNexus + (lunaEnabled() ? " (LunaLib)" : " (settings.json)"));
+				+ " revealNexus=" + revealNexus
+				+ " | military=" + militaryEnabled + " enemyCRRecovery=x" + crRecoveryMult + " for " + crBuffDays + " days"
+				+ (lunaEnabled() ? " (LunaLib)" : " (settings.json)"));
 	}
 
 	public static boolean lunaEnabled() {
@@ -60,6 +73,18 @@ public final class CassConfig {
 		}
 		try {
 			return Math.round(Global.getSettings().getFloat(key));
+		} catch (Throwable t) {
+			return def;
+		}
+	}
+
+	private static float number(String key, float def) {
+		if (lunaEnabled()) {
+			Float v = LunaBridge.getFloat(key);
+			if (v != null) return v;
+		}
+		try {
+			return Global.getSettings().getFloat(key);
 		} catch (Throwable t) {
 			return def;
 		}

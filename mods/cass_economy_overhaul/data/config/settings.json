@@ -12,4 +12,11 @@
     "cass_crisis_gateCount": 1,
     # Show the Remnant nexus threatening your colony on the map and intel screen.
     "cass_crisis_revealNexus": true,
+
+    # --- Military ---
+    "cass_military_enabled": true,
+    # After a battle with you, enemy ships recover CR at this fraction of their normal rate...
+    "cass_cr_aiRecoveryMult": 0.33,
+    # ...for this many days (restarts if you fight them again).
+    "cass_cr_buffDays": 30,
 }

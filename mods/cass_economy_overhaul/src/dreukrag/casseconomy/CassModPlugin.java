@@ -6,6 +6,7 @@ import com.fs.starfarer.api.campaign.SectorAPI;
 
 import dreukrag.casseconomy.colony.FledglingColonies;
 import dreukrag.casseconomy.colony.NexusRevealScript;
+import dreukrag.casseconomy.military.SlowCRRecoveryListener;
 
 public class CassModPlugin extends BaseModPlugin {
 
@@ -29,6 +30,7 @@ public class CassModPlugin extends BaseModPlugin {
 			sector.addTransientScript(new NexusRevealScript());
 		}
 		FledglingColonies.ensureFactor();
+		SlowCRRecoveryListener.register();
 	}
 
 	/** Keep the Fledgling colonies factor out of the save, so removing the mod can't break it. */
