@@ -1,0 +1,13 @@
+{
+    "id": "neural_link_unrestricted",
+    "name": "Neural Link Unrestricted",
+    "author": "dreukrag",
+    "version": "0.1.0",
+    "description": "Neural Link works with ships that have an officer or AI core assigned. Install Neural Interface (crewed) or Neural Integrator (automated) as usual; the officer or core steps aside while linked and is back in command after the battle.",
+    "gameVersion": "0.98.5a-RC6",
+    "utility": true,
+    "modPlugin": "dreukrag.neurallink.NeuralLinkModPlugin",
+    "jars": [
+        "jars/neural_link_unrestricted.jar"
+    ]
+}
