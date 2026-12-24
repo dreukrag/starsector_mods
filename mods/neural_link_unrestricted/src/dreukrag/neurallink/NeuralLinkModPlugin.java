@@ -9,7 +9,8 @@ import com.fs.starfarer.api.impl.campaign.ids.HullMods;
 import com.fs.starfarer.api.loading.HullModSpecAPI;
 
 /**
- * Points both neural hullmods at versions that link regardless of who commands the ship.
+ * Points both neural hullmods at versions that link regardless of who commands the ship, and the automated
+ * ship hullmod at one that allows transferring command by shuttle.
  */
 public class NeuralLinkModPlugin extends BaseModPlugin {
 
@@ -18,6 +19,7 @@ public class NeuralLinkModPlugin extends BaseModPlugin {
 	public void onApplicationLoad() throws Exception {
 		swapEffect(HullMods.NEURAL_INTERFACE, UnrestrictedNeuralInterface.class);
 		swapEffect(HullMods.NEURAL_INTEGRATOR, UnrestrictedNeuralIntegrator.class);
+		swapEffect(HullMods.AUTOMATED, CommandableAutomated.class);
 	}
 
 	private static void swapEffect(String id, Class<? extends HullModEffect> effectClass) {
